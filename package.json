@@ -3,9 +3,23 @@
   "license": "MIT",
   "private": true,
   "devDependencies": {
-    "@discourse/lint-configs": "^1.3.7",
-    "ember-template-lint": "^5.13.0",
-    "eslint": "^8.56.0",
-    "prettier": "^2.8.8"
-  }
+    "@discourse/lint-configs": "3.2.0",
+    "eslint": "10.6.0",
+    "prettier": "3.8.1"
+  },
+  "scripts": {
+    "lint": "pnpm lint:js && pnpm lint:prettier",
+    "lint:fix": "pnpm lint:js:fix && pnpm lint:prettier:fix",
+    "lint:js": "eslint {javascripts,test} --cache --no-error-on-unmatched-pattern",
+    "lint:js:fix": "eslint {javascripts,test} --fix --no-error-on-unmatched-pattern",
+    "lint:prettier": "prettier '{javascripts,test}/**/*.{js,gjs}' --check --no-error-on-unmatched-pattern",
+    "lint:prettier:fix": "prettier '{javascripts,test}/**/*.{js,gjs}' --write --no-error-on-unmatched-pattern"
+  },
+  "engines": {
+    "node": ">= 22",
+    "npm": "please-use-pnpm",
+    "yarn": "please-use-pnpm",
+    "pnpm": "^10"
+  },
+  "packageManager": "pnpm@10.28.0"
 }

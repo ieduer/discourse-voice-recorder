@@ -1,10 +1,15 @@
 import { tracked } from "@glimmer/tracking";
 import Component from "@ember/component";
+import didInsert from "@ember/render-modifiers/modifiers/did-insert";
+import willDestroy from "@ember/render-modifiers/modifiers/will-destroy";
 import { action } from "@ember/object";
 import { equal, notEmpty } from "@ember/object/computed";
+import { trustHTML } from "@ember/template";
 import loadScript from "discourse/lib/load-script";
 import { uploadIcon } from "discourse/lib/uploads";
-import I18n from "discourse-i18n";
+import DButton from "discourse/ui-kit/d-button";
+import DModal from "discourse/ui-kit/d-modal";
+import I18n, { i18n } from "discourse-i18n";
 
 export default class AudioUpload extends Component {
   @tracked state = "loading"; // 'loading', 'idle', 'recording', 'recording_start', 'playing', 'processing'
@@ -154,4 +159,82 @@ export default class AudioUpload extends Component {
       this._recorder.stop();
     }
   }
+
+  <template>
+    <DModal
+      class="composer-audio-upload-modal"
+      @closeModal={{@closeModal}}
+      @title={{i18n (themePrefix "composer_audio_upload.title")}}
+      @dismissable={{false}}
+      @flash={{this.flash}}
+      {{didInsert this.onShow}}
+      {{willDestroy this.onCancelRecording}}
+    >
+      <:body>
+        <div class="composer-audio-upload-buttons">
+          <DButton
+            @action={{this.startStopRecording}}
+            @icon={{if this.isRecording "stop-circle" "circle"}}
+            @translatedLabel={{i18n
+              (themePrefix
+                (if
+                  this.isRecording
+                  "composer_audio.action.stop_recording"
+                  "composer_audio.action.start_recording"
+                )
+              )
+            }}
+            class="btn record-button
+              {{if this.isRecording 'btn-danger' 'btn-secondary'}}"
+            disabled={{this.disallowRecord}}
+          />
+        </div>
+        <div class="composer-audio-upload-audio">
+          {{#if this.isLoading}}
+            <span class="wait-text">{{~trustHTML
+                (i18n (themePrefix "composer_audio.state.loading"))
+              ~}}</span>
+          {{else if this.isProcessing}}
+            <span class="wait-text">{{~trustHTML
+                (i18n (themePrefix "composer_audio.state.processing"))
+              ~}}</span>
+          {{else if this.isRecordingStart}}
+            <span class="wait-text">{{~trustHTML
+                (i18n (themePrefix "composer_audio.state.recording_start"))
+              ~}}</span>
+          {{else if this.isRecording}}
+            {{~trustHTML
+              (i18n (themePrefix "composer_audio.state.recording"))
+            ~}}
+          {{else if this.hasRecording}}
+            {{this._audioEl}}
+          {{else}}
+            {{~trustHTML
+              (i18n (themePrefix "composer_audio.state.no_recording"))
+            ~}}
+          {{/if}}
+        </div>
+        <div class="composer-audio-upload-metadata">
+          {{#if this.hasRecording}}
+            <span>{{~trustHTML
+                (i18n
+                  (themePrefix "composer_audio.metadata.size")
+                  size=this.recordingSize
+                )
+              ~}}</span>
+          {{/if}}
+        </div>
+      </:body>
+      <:footer>
+        <DButton
+          @action={{this.uploadFile}}
+          class="btn-primary"
+          @icon={{this.uploadIcon}}
+          @label="upload"
+          @disabled={{this.disallowUpload}}
+        />
+        <DButton @label="cancel" @class="btn-flat" @action={{@closeModal}} />
+      </:footer>
+    </DModal>
+  </template>
 }

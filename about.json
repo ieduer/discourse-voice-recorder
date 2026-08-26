@@ -2,7 +2,7 @@
   "about_url": "https://github.com/paviliondev/discourse-voice-recorder.git",
   "license_url": null,
   "authors": "Angus McLeod",
-  "theme_version": "0.1.0",
+  "theme_version": "0.2.0",
   "assets": {
     "audiorecorder": "/assets/audiorecorder.js",
     "mp3worker": "/assets/mp3worker.js"
